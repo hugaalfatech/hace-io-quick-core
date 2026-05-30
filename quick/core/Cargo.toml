@@ -1,0 +1,10 @@
+[package]
+name = "hace-io-quick-core"
+version = "0.1.0"
+edition = "2021"
+authors = ["hace"]
+description = "Quick Core — refined QUIC transport primitives (internal)"
+license = "UNLICENSED"
+
+[dependencies]
+quinn = "0.11"

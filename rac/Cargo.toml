@@ -1,0 +1,26 @@
+[package]
+name = "hace-io-rac"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+std = ["dep:memmap2", "dep:xxhash-rust"]
+watcher = ["std", "dep:notify"]
+
+[dependencies]
+hace-fem-raci-envelope = { path = "../../fem/raci-envelope" }
+hace-fem-raci-jid-linker = { path = "../../fem/raci-jid-linker" }
+hace-fem-racin-shared-memory = { path = "../../fem/racin-shared-memory" }
+rr-cesi-core = { path = "../../../rr/cesi/core" }
+rr-fem-zes = { path = "../../../rr/fem/zes" }
+rr-infra-alr-core = { path = "../../../rr/infra/core/alr" }
+rr-ze-lite = { path = "../../../rr/infra/core/kernel/ze-lite" }
+spin = { version = "0.9", default-features = false, features = ["mutex"] }
+memmap2 = { version = "0.9", optional = true }
+xxhash-rust = { version = "0.8", optional = true, features = ["xxh3"] }
+notify = { version = "6.1", optional = true }

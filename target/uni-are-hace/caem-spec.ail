@@ -1,0 +1,202 @@
+# UNI-ARE-HACE — CAEM BUILD SPEC
+## CSA Implementation Record v0.1.0
+
+```yaml
+# HEADER
+header:
+  id: RC://olympia.uni-are-hace.caem-spec.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+
+metadata:
+  fractal_name: "ros.olympia.hace.io.target.uni-are-hace"
+  lazy_type: "build_specification"
+  version: "0.1.0"
+  era: "5-CAFE"
+  built_by: "CSA (Claude System Arch)"
+  path: "engine/hace/io/target/uni-are-hace"
+  depends_on:
+    - "engine/hace/fem/haceto (Haceto v2.0 kernel)"
+    - "engine/hace/io/rac (trait stub, feature=rac)"
+```
+
+---
+
+## Viet huong - Su phan tach lop (Layer Separation Canon)
+
+```
+HI Intent
+  |
+  v
+bridge/http.rs (HTTP Axum) <-- PORT
+  |
+  v [AreIntent]
+fabric/gateway.rs (FAN validation + routing) <-- GATE
+  |
+  v [ScheduledIntent]
+core/orch.rs (BinaryHeap priority scheduler) <-- EXECUTE
+  |  [solva.rs fuel check]
+  |  [context.rs DIM lock]
+  v
+haceto::Haceto::dispatch(fan, authority, payload)
+  |
+  v [NEP.execute() via haceto]
+WASM NEP / Echo / HTTP
+  |
+  v [ze.rs, mlb.rs inside haceto]
+ZE proof + MLB CausalBlock
+  |
+  v [AreResult]
+HTTP Response / CLI output
+```
+
+---
+
+## CAEM IPO+PEG Binding
+
+```yaml
+CAEM:
+  unit: "uni-are-hace"
+  scale: "nano->micro (standalone ARE target)"
+
+  IPO:
+    input:
+      - "HTTP POST /dispatch: {fan, data, authority, priority}"
+      - "HTTP POST /submit: fire-and-forget"
+      - "CLI: fan:data [@authority]"
+      - "RAC envelope (feature=rac, stub)"
+    process:
+      P1_bridge:   "Parse body -> AreIntent"
+      P2_gateway:  "Validate FAN + authority -> resolve/block/alias"
+      P3_solva:    "Check fuel quota (max_concurrent, max_queue_depth)"
+      P4_sched:    "BinaryHeap.push(ScheduledIntent) by (priority DESC, ts ASC)"
+      P5_orch:     "drain_loop: pop -> DIM lock -> haceto.dispatch()"
+      P6_haceto:   "authority_gate -> ARA_check -> NEP.execute()"
+      P7_ze:       "create_ze(intent_hash, output_hash, fan, executor)"
+      P8_mlb:      "mlb::append(ze_hash) -> CausalBlock"
+    output:
+      - "AreResult {fan, output, ze_hash, mlb_idx}"
+      - "HTTP 200: {output, ze_hash, mlb_idx}"
+
+  PEG:
+    port:
+      - "HTTP :3619 /dispatch /submit /status /neps /health"
+      - "CLI stdin reactor"
+    execute:
+      - "Orchestrator.drain_loop (tokio task)"
+      - "haceto::Haceto::dispatch()"
+    gate:
+      - "Gateway: FAN block/alias rules"
+      - "Solva: max_concurrent + max_queue_depth"
+      - "haceto::authority_check() (ARA)"
+      - "haceto::MAX_DEPTH guard"
+```
+
+---
+
+## FES (Fractal Engine Structure)
+
+```yaml
+FES:
+  entity: "uni-are-hace"
+  dna:
+    parent: "haceto::Haceto"
+    traits: ["Orchestrator", "Gateway", "Solva"]
+    ownership: "Arc<T> throughout"
+
+  core:
+    orch: "Multi-intent priority scheduler (drain_loop tokio task)"
+    context: "DIM snapshot lock per execution slot"
+
+  io:
+    IPO: "AreIntent -> AreResult"
+    PEG: "HTTP port -> Orchestrator execute -> Gateway gate"
+    RAC: "Stub trait (feature=rac, wire hace-io-rac later)"
+
+  mod:
+    fabric_solva:   "Fuel quota per authority prefix"
+    fabric_gateway: "FAN routing rules + authority block"
+    bridge_http:    "Axum HTTP -> AreIntent"
+    kernel_runtime: "Boot sequence + CLI reactor + graceful shutdown"
+```
+
+---
+
+## Integration Notes
+
+```yaml
+integration:
+  haceto:
+    how: "path dep (../../../fem/haceto)"
+    what: "Haceto::dispatch(), mlb::height(), NEP trait, EchoNep"
+    note: "haceto has own [workspace] — uni-are-hace mirrors this pattern"
+
+  hace_io_rac:
+    how: "feature=rac (stub)"
+    what: "RacEnvelope -> AreIntent bridge (TODO)"
+    note: "Wire execute_envelope() into bridge/rac.rs when needed"
+
+  hacetime:
+    how: "embedded in haceto authority_check + ara_check"
+    what: "Authority sandbox — no separate crate needed"
+
+  DIM:
+    how: "core/context.rs DimSnapshot"
+    what: "Lightweight lock per slot — full DIM overlay in future"
+```
+
+---
+
+## Scheduling Algorithm
+
+```yaml
+scheduler:
+  type: "BinaryHeap<ScheduledIntent>"
+  ordering:
+    primary:   "priority DESC (0..255, higher = first)"
+    secondary: "timestamp_ms ASC (earlier = first)"
+    tertiary:  "seq ASC (FIFO within same priority+ts)"
+
+  drain_loop:
+    pattern: "non-blocking try_recv drain -> pop -> execute -> await on empty"
+    guarantees:
+      - "No busy-polling (awaits channel on empty heap)"
+      - "Priority-fairness (higher priority processed first)"
+      - "FIFO within same priority (seq tie-break)"
+      - "No async recursion (iterative queue)"
+
+  channel: "tokio::sync::mpsc capacity=1024"
+```
+
+---
+
+## Build Commands
+
+```bash
+# Build (HTTP default)
+cd engine/hace/io/target/uni-are-hace
+cargo build
+
+# Build with WASM support
+cargo build --features wasm
+
+# Run HTTP + CLI reactor (port 3619)
+cargo run -- --port 3619
+
+# Single dispatch
+cargo run -- dispatch echo "hello world"
+
+# HTTP only (no stdin)
+cargo run -- --no-cli --port 3619
+
+# Test dispatch via curl
+curl -X POST http://localhost:3619/dispatch \
+  -H "Content-Type: application/json" \
+  -d '{"fan":"echo","data":"hello","authority":"HI://Sodina","priority":10}'
+```
+
+---
+
+**END — uni-are-hace CAEM Build Spec v0.1.0**
+*CSA: Claude System Arch | Era: 5-CAFE*

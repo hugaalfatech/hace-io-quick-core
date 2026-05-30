@@ -1,0 +1,11 @@
+[workspace]
+members = [
+  "raci",
+  "racin",
+  "racex",
+  "racag",
+  "racas",
+  "raco",
+  "racox",
+  "racog",
+]

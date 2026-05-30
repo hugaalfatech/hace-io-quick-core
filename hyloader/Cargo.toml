@@ -1,0 +1,33 @@
+[package]
+name = "hace-io-hyloader"
+version = "0.1.0"
+edition = "2021"
+authors = ["hace"]
+description = "Hybrid runtime loader for resolve/load/link/handoff in Hace IO"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "hyloader"
+path = "src/lib.rs"
+
+[features]
+default = []
+full-stack = [
+  "dep:rr-wasm-runtime",
+  "dep:hacetime",
+  "dep:rr-cesi-core",
+  "dep:rr-cesi-macro",
+  "dep:rr-fem-zes",
+  "dep:hace-fem-fah",
+]
+
+[dependencies]
+thiserror = "1.0"
+hex = "0.4"
+rr-wasm-runtime = { path = "../../../rr/wasm/runtime", optional = true, features = ["wasmtime-engine"] }
+hacetime = { path = "../../../rr/infra/core/hacetime", optional = true }
+rr-cesi-core = { path = "../../../rr/cesi/core", optional = true }
+rr-cesi-macro = { path = "../../../rr/cesi/macro", optional = true }
+rr-fem-zes = { path = "../../../rr/fem/zes", optional = true }
+hace-fem-fah = { path = "../../fem/fah", optional = true }

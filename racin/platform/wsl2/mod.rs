@@ -1,0 +1,1 @@
+pub struct Wsl2Backend;

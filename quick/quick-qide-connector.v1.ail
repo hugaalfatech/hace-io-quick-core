@@ -1,0 +1,50 @@
+---
+header:
+  id: COMET://infra.io.quick.qide.connector.v1
+  intent: DEFINE_INTERFACE
+  status: CANON
+  locale: vi-85
+  version: 1.0.0
+  authority: CRD
+  sealed: true
+  updated_at: "2026-03-17"
+  source_ref:
+    - "user://chat/2026-03-17"
+---
+
+# quick-qide-connector v1 — QIDE → QUICK Handoff
+
+## I. Narrative (VI)
+
+QIDE la "Tong dai thuc tai" — noi moi y dinh (Atrino) duoc phan giai thanh diem den cu the.
+QUICK la "Duong ong thuc thi" — noi cac thuc the duoc van chuyen duoi dang stream.
+
+Artifact nay dinh nghia khoanh khac duy nhat ma "Y dinh" bien thanh "Dong chay".
+
+---
+
+## II. Core Principle (EN)
+
+```yaml
+principles:
+  - quick_is_transport_only: true
+  - qide_is_single_resolver: true
+  - no_string_leak_to_quick: true
+  - all_resolution_done_before_io: true
+```
+
+---
+
+## III. Handoff Contract (QIDE → QUICK)
+
+```yaml
+handoff_payload:
+  target:
+    rna_id: bytes        # resolved by QIDE
+
+  actor:
+    aid_hash: bytes      # derived from AID (immutable)
+
+  ticket:
+    cvid_fragment:
+      atp: float         # trust score

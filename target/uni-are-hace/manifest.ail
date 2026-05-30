@@ -1,0 +1,61 @@
+# UNI-ARE-HACE — MANIFEST
+## ARE Execution Target: Multi-intent Scheduler + Priority Orchestration
+
+```yaml
+# HEADER
+header:
+  id: RC://olympia.uni-are-hace.v1
+  intent: EXECUTE_LOGIC
+  status: ACTIVE
+  locale: vi-85
+
+metadata:
+  fractal_name: "ros.olympia.hace.io.target.uni-are-hace"
+  lazy_type: "execution_target"
+  version: "0.1.0"
+  era: "5-CAFE"
+  crate_name: "hace-io-target-uni-are-hace"
+  path: "engine/hace/io/target/uni-are-hace"
+```
+
+---
+
+## CAEM IPO/PEG MAPPING
+
+```yaml
+CAEM_uni_are_hace:
+  input:
+    - http_request (POST /dispatch)
+    - cli_intent
+    - rac_envelope (future)
+  process:
+    P1: "bridge: parse => ScheduledIntent"
+    P2: "gateway: ingest => scheduler.push()"
+    P3: "orchestrator: tick => priority.pop()"
+    P4: "solva: fuel check"
+    P5: "haceto.dispatch(fan, authority, payload)"
+    P6: "NEP.execute() => ZE emit => MLB append"
+  output:
+    - DispatchResult (output bytes + ze_hash)
+    - HTTP response JSON
+  PEG:
+    port: ["HTTP POST /dispatch", "CLI stdin", "RAC envelope (future)"]
+    execute: ["haceto::Haceto::dispatch()"]
+    gate: ["solva fuel check", "ARA authority gate", "MAX_DEPTH guard"]
+```
+
+---
+
+## INTEGRATION
+
+```yaml
+integration:
+  haceto:
+    path: "engine/hace/fem/haceto"
+    use: "Haceto::dispatch() - NEP + ZE + MLB"
+  hace_io_rac:
+    path: "engine/hace/io/rac"
+    status: "trait stub, wire on demand (feature=rac)"
+  hacetime:
+    note: "Authority sandbox embedded in haceto kernel"
+```

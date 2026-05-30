@@ -1,0 +1,11 @@
+[package]
+name = "qoe"
+version = "0.1.0"
+edition = "2021"
+authors = ["hace"]
+description = "Quick On-the-Wire Encoding (QOE)"
+license = "UNLICENSED"
+
+[lib]
+name = "qoe"
+path = "src/lib.rs"

@@ -1,0 +1,42 @@
+---
+header:
+  id: SMF://hace.io.hyloader.v1
+  intent: EXECUTE_LOGIC
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-hyloader
+role: runtime_assembler
+boundary:
+  allow:
+    - resolve_topology
+    - locate_artifact
+    - validate_dependency
+    - load_artifact
+    - link_graph
+    - handoff_execution
+  deny:
+    - execute_artifact
+    - bypass_hacetime
+    - bypass_fah
+
+layers:
+  core:
+    role: orchestrator
+  cache:
+    role: l1_instance_cache
+  nep:
+    role: loader_workers
+  bridge:
+    role: executor_handoff
+    full_stack_feature: true
+
+entry_kinds:
+  - nep
+  - cap
+  - cep
+  - fem
+  - ape
+  - me

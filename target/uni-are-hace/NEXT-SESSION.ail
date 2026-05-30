@@ -1,0 +1,169 @@
+# UNI-ARE-HACE â€” PHASE COMPLETE
+## Build & Test Ready Status
+
+```yaml
+# HEADER
+header:
+  id: RC://olympia.uni-are-hace.phase-complete.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+
+metadata:
+  fractal_name: "ros.olympia.hace.io.target.uni-are-hace"
+  lazy_type: "phase_completion_record"
+  version: "0.1.0"
+  era: "5-CAFE"
+  phase: "Tasks 1-7 + E2E tests COMPLETE"
+```
+
+---
+
+## Build Commands
+
+```bash
+# From uni-are-hace root (standalone workspace):
+cd engine/hace/io/target/uni-are-hace
+
+# Task 1: Build verification
+cargo build
+
+# Task 6: Run all tests (10 integration tests)
+cargo test
+
+# Run with output
+cargo test -- --nocapture
+
+# Individual test
+cargo test t02_dispatch_to_mna
+
+# Run binary (HTTP server + CLI reactor)
+cargo run -- --port 3619
+
+# Single dispatch
+cargo run -- dispatch echo "hello world"
+
+# Status check
+cargo run -- --status
+
+# Curl test (after server started)
+curl -X POST http://localhost:3619/dispatch \
+  -H "Content-Type: application/json" \
+  -d '{"fan":"echo","data":"hello MNA","authority":"HI://Sodina","priority":10}'
+```
+
+---
+
+## Phase completion map
+
+```
+TASK 1 â€” cargo build: READY
+  fix: remove duplicate BufRead import
+  fix: AreResult.ze_signed field added
+  fix: orch.rs ze_signed: None in drain_loop
+  fix: kernel/mod.rs .with_sign() call
+
+TASK 2 â€” NodeCoordinator + HariaCoordinator: COMPLETE
+  NodeCoordinator trait
+  StaticCoordinator (HashMap)
+  HariaCoordinator (sync_assignments)
+  DynamicShardMap<C: NodeCoordinator>
+  local_dynamic_map() + haria_dynamic_map() builders
+
+TASK 3 â€” sepi_root formula: COMPLETE
+  compute_sepi_root(ze_hash, output_hash) in aggregator.rs
+  compute_sepi_root() in adapter.rs (same formula, adapter_sepi_root export)
+  ShardProof::from_execution() uses sepi formula
+  Formula: blake3(zes-sepi-v1 || 0xE001 || ze_hash || out_hash || 0*96)
+
+TASK 4 â€” ChannelRacTransport: COMPLETE
+  tokio mpsc unbounded channels
+  linked_pair(id_a, id_b) bidirectional setup
+  add_peer(addr, tx) registration
+  send() / try_recv() implementation
+
+TASK 5 â€” ze_signed: COMPLETE
+  AreResult.ze_signed: Option<[u8;32]>
+  with_sign(): sha256(ze_hash_bytes || mlb_idx_le)
+  verify_sign(): recompute + compare
+  kernel dispatch() always calls .with_sign()
+  bridge/http.rs DispatchResponse.ze_signed_hex: Option<String>
+
+TASK 6 â€” E2E tests (10 tests): COMPLETE
+  T01: dispatch â†’ AreResult (ze_hash + ze_signed)
+  T02: AreResult â†’ ShardProof â†’ SingleNodeMna â†’ EpochFinality
+  T03: 4 sequential epochs
+  T04: 3-shard single epoch
+  T05: ZE verify + sepi_root determinism
+  T06: DynamicShardMap HariaCoordinator sync
+  T07: ChannelRacTransport two-node exchange
+  T08: BinaryHeap priority ordering (priority + timestamp + seq)
+  T09: Solva quota allow/deny
+  T10: Merkle root properties + ZeAggregator consistency
+
+TASK 7 â€” workspace: DISCOVERY
+  haceto is standalone [workspace] â€” NOT in root Cargo.toml
+  uni-are-hace stays standalone (correct)
+  Build: cargo build --manifest-path engine/hace/io/target/uni-are-hace/Cargo.toml
+```
+
+---
+
+## Architecture: Final State
+
+```
+uni-are-hace/ (standalone workspace)
+â”‚
+â”œâ”€â”€ Cargo.toml          [workspace] + haceto + hace-me-acme + blake3
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ lib.rs          Full public API surface (no duplicate exports)
+â”‚   â”œâ”€â”€ types.rs        AreIntent / AreResult (ze_signed) / ScheduledIntent
+â”‚   â”œâ”€â”€ main.rs         Binary entry
+â”‚   â”œâ”€â”€ core/
+â”‚   â”‚   â”œâ”€â”€ orch.rs     BinaryHeap priority scheduler + drain_loop
+â”‚   â”‚   â””â”€â”€ context.rs  DIM slot lock
+â”‚   â”œâ”€â”€ fabric/
+â”‚   â”‚   â”œâ”€â”€ solva.rs    Fuel quota (max_concurrent + queue_depth)
+â”‚   â”‚   â””â”€â”€ gateway.rs  FAN routing (allow / block / alias)
+â”‚   â”œâ”€â”€ bridge/
+â”‚   â”‚   â””â”€â”€ http.rs     Axum: /dispatch (ze_signed_hex) /submit /status /neps /health
+â”‚   â”œâ”€â”€ kernel/
+â”‚   â”‚   â”œâ”€â”€ mod.rs      UniAreHace wiring + dispatch().with_sign()
+â”‚   â”‚   â””â”€â”€ runtime.rs  CLI reactor + graceful shutdown
+â”‚   â”œâ”€â”€ rac/
+â”‚   â”‚   â”œâ”€â”€ shard.rs    NodeCoordinator + HariaCoordinator + DynamicShardMap
+â”‚   â”‚   â””â”€â”€ adapter.rs  RacPacket + ChannelRacTransport + sepi_root
+â”‚   â””â”€â”€ mna/
+â”‚       â”œâ”€â”€ aggregator.rs ZeAggregator + Merkle (blake3) + sepi formula
+â”‚       â””â”€â”€ core.rs       MnaCore<T> + SingleNodeMna (threshold=0) + drive_consensus_round
+â”‚
+â””â”€â”€ tests/
+    â””â”€â”€ e2e_mna.rs      10 E2E integration tests (T01-T10)
+```
+
+---
+
+## Next phase: SIMULATE MNA CLUSTER
+
+```yaml
+next_phase:
+  goal: "3-node deterministic simulation"
+  tasks:
+    - "Build MnaCluster: 3x (UniAreHace + SingleNodeMna + ChannelRacTransport)"
+    - "Shard assignment: node-0 owns [0,1,2], node-1 owns [3,4,5], node-2 owns [6,7]"
+    - "Cross-shard dispatch via ChannelRacTransport"
+    - "ZE proof propagation: execute on owner â†’ verify on others"
+    - "Multi-node EpochFinality: all 3 nodes submit ShardProofs â†’ global root"
+    - "drive_consensus_round() multi-node ACM message loop"
+  
+  wire_deps:
+    comet_haria: "HariaCoordinator::from_haria(MultiNodeCoordinator)"
+    rr_fem_zes:  "ShardProof::from_execution_zes() with real SEPI"
+    hace_io_quick: "QuickRacTransport replacing ChannelRacTransport"
+```
+
+---
+
+**END â€” Phase Complete**
+*uni-are-hace v0.1.0 | Tasks 1-7 | 10 E2E tests | Build-ready*
+*CSA: Claude System Arch | Era: 5-CAFE*

@@ -1,0 +1,16 @@
+[package]
+name = "hace-io-racin"
+version = "0.1.0"
+edition = "2021"
+description = "RACIN - Reality Actor Call Intranet Semantic Transport"
+
+[lib]
+path = "lib.rs"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+hace-io-raci = { path = "../raci" }
+blake3 = "=1.5.1"

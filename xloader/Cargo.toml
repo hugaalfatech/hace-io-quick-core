@@ -1,0 +1,20 @@
+[package]
+name = "hace-io-xloader"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "XLoader: static runtime capability selector for Cosda Devnet"
+authors = ["CSA", "CTO"]
+
+# Profiles select which capabilities are compiled in.
+# XLoader is STATIC (no dynamic WASM loading).
+# Future: Dyloader will replace this with dynamic dispatch.
+
+[features]
+default = []
+governance = []   # adds GovaMock capability
+full      = ["governance"]  # all capabilities
+
+[dependencies]
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"

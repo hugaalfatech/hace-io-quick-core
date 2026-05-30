@@ -1,0 +1,15 @@
+[package]
+name = "hace-io-racag"
+version = "0.1.0"
+edition = "2021"
+description = "RACAG - Actor Gateway Protocol for Agent Communication"
+
+[lib]
+path = "lib.rs"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+blake3 = "=1.5.1"

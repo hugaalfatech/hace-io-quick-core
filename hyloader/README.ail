@@ -1,0 +1,57 @@
+---
+header:
+  id: AR://e.hace.io.hyloader.readme.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  version: 1.0.0
+  authority: AS//infra.hace
+---
+
+# Hace IO Hyloader
+
+## Vai tro
+
+`hace/io/hyloader` la Runtime Assembler cho IO layer:
+
+- resolve topology
+- load artifact (NEP/CAP/CEP/FEM/APE/ME)
+- link graph
+- handoff sang executor (hacetime/rr-wasm-runtime o phase tiep theo)
+
+## Boundary
+
+- Khong execute runtime logic trong hyloader
+- Khong embed wasmtime truc tiep trong `core`
+- Runtime va handoff thong qua trait:
+  - `RuntimeAdapter`
+  - `ExecutionBridge`
+
+## Module map
+
+- `src/core/`:
+  - `Hyloader` orchestrator
+  - resolver/locator/validator/runtime/link traits
+- `src/cache/`:
+  - L1 instance cache (TTL + LRU)
+- `src/nep/`:
+  - worker defaults (in-memory runtime, static resolver, noop welder)
+- `src/bridge/`:
+  - handoff contract + noop bridge
+
+## Next wire (production)
+
+1. `ArtifactLocator` -> ho-path-resolver + partner topology (`ho:/partners/<id>/engine/...`)
+2. `RuntimeAdapter` -> `rr-wasm-runtime` (ModuleCache + InstancePool)
+3. `ExecutionBridge` -> `hacetime::HacetimeEngine`
+4. Them `FAH` verification truoc `RuntimeAdapter::load`
+
+## Full-stack bridge (feature)
+
+- Feature: `full-stack`
+- Pipeline:
+  - FAH validate (`hace-fem-fah`)
+  - Hacetime pre-exec gate
+  - CESI boundary (`#[cesi]`)
+  - `rr-wasm-runtime` execute
+  - ZE lite commit (`rr-fem-ze-evidence`)

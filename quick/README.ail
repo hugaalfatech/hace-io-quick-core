@@ -1,0 +1,51 @@
+---
+header:
+  id: AR://e.hace.quick.readme.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  version: 1.0.0
+  authority: AS//infra.hace
+  partner_tier: strategy
+---
+
+# Quick Core Implementation — Partner Scope
+
+## Mục tiêu
+
+Triển khai quick core theo spec refine (Quinn → Quick), tao execution transport kernel cho /fn-teleport.
+
+## Tham chiếu
+
+- `ha:/k/engine/infra/io/quick/infra-io-quick-core-refine.v1.0.0.ail`
+- `ha:/k/engine/infra/io/quick/infra-io-rax-control-plane.v1.0.0.ail`
+- `ha:/k/engine/infra/io/quick/quick-qide-connector.v1.ail`
+- `ha:/k/topics/comet-quick/*`
+- `ha:/k/cosda/comet/quick/c/quic-fn-teleport.ail`
+
+## Quy tắc bắt buộc
+
+- FnChannel = 1 teleport = 1 execution lane
+- SessionPool phai uu tien reuse (0-RTT)
+- Atrino/Aton codec su dung bincode v1 (co upgrade path)
+- AOP/RC gate chay truoc decode payload
+- RAX control plane: cancel/pause/priority + backpressure
+- QIDE handoff: binary header only, no semantic leak
+- Khong import `quinn`/`tokio` truc tiep (dung `quick-core` + `haceto`)
+
+## Relationship with Core
+
+The `infra/io/quick` module builds on the `infra/core/quick` module by providing higher-level abstractions for teleportation and execution transport. Specifically:
+
+- `infra/core/quick` provides the foundational QUIC transport primitives, including connection management and congestion control.
+- `infra/io/quick` extends these primitives to implement teleportation (`fn_teleport`) and session management, adhering to the rules outlined in this document.
+
+### Key Dependencies
+- `infra/core/quick`: Used as the base transport layer.
+- `haceto`: Provides async runtime and scheduling support.
+
+### Integration Points
+- `fn_teleport` in `infra/io/quick` relies on `QuickSession` from `infra/core/quick` to manage QUIC connections and channels.
+
+---
+**Status:** ACTIVE

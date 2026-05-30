@@ -1,0 +1,14 @@
+[package]
+name = "hace-io-raci"
+version = "0.1.0"
+edition = "2021"
+description = "RACI - Reality Actor Call Internal Foundation Traits"
+
+[lib]
+path = "lib.rs"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
