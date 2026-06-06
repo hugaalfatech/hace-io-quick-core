@@ -14,12 +14,6 @@ pub struct SharedArena {
     header: ArenaHeader,
 }
 
-pub struct SioRef {
-    pub segment_id: u64,
-    pub offset: u32,
-    pub len: u32,
-}
-
 impl SharedArena {
     pub fn create(size_bytes: usize) -> Self {
         Self {

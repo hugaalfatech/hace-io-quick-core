@@ -2,7 +2,9 @@
 name = "hace-io-raci"
 version = "0.1.0"
 edition = "2021"
+authors = ["cosda-dev"]
 description = "RACI - Reality Actor Call Internal Foundation Traits"
+license = "UNLICENSED"
 
 [lib]
 path = "lib.rs"

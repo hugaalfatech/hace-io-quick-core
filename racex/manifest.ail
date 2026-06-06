@@ -1,0 +1,18 @@
+---
+header:
+  id: SMF://hace.io.racex.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-racex
+role: extranet_transport
+boundary:
+  allow:
+    - quic_transport
+    - websocket_transport
+    - semantic_gateway
+  deny:
+    - local_arena_access

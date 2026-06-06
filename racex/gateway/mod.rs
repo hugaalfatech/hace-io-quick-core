@@ -1,10 +1,11 @@
-pub struct SemanticGateway;
+use alloc::string::String;
+
+pub struct SemanticGateway {
+    pub endpoint: String,
+}
 
 impl SemanticGateway {
-    pub fn translate(&self, _json: &str) -> super::protocol::RacexIntent {
-        super::protocol::RacexIntent {
-            fan: alloc::string::String::new(),
-            payload: alloc::vec::Vec::new(),
-        }
+    pub fn new(endpoint: String) -> Self {
+        Self { endpoint }
     }
 }

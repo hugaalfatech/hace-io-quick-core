@@ -1,13 +1,12 @@
+use alloc::string::String;
+use alloc::vec::Vec;
+
 pub struct RacexIntent {
-    pub fan: alloc::string::String,
-    pub payload: alloc::vec::Vec<u8>,
+    pub intent_id: String,
+    pub target: String,
+    pub payload: Vec<u8>,
 }
 
 pub struct RacexStream {
-    pub tokens: alloc::vec::Vec<Token>,
-}
-
-pub struct Token {
-    pub id: i32,
-    pub text: alloc::string::String,
+    pub id: u64,
 }

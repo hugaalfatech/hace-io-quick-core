@@ -2,9 +2,12 @@
 name = "hace-io-quick-core"
 version = "0.1.0"
 edition = "2021"
-authors = ["hace"]
-description = "Quick Core — refined QUIC transport primitives (internal)"
+authors = ["cosda-dev"]
+description = "Quick Core - refined QUIC transport primitives"
 license = "UNLICENSED"
+
+[lib]
+path = "src/lib.rs"
 
 [dependencies]
 quinn = "0.11"

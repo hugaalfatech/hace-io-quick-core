@@ -2,7 +2,9 @@
 name = "hace-io-racin"
 version = "0.1.0"
 edition = "2021"
-description = "RACIN - Reality Actor Call Intranet Semantic Transport"
+authors = ["cosda-dev"]
+description = "RACIN - Reality Actor Connect Intranet Semantic Transport Layer"
+license = "UNLICENSED"
 
 [lib]
 path = "lib.rs"
@@ -12,5 +14,4 @@ default = ["std"]
 std = []
 
 [dependencies]
-hace-io-raci = { path = "../raci" }
-blake3 = "=1.5.1"
+blake3 = "1.5"

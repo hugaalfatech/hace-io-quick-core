@@ -1,0 +1,17 @@
+---
+header:
+  id: SMF://hace.io.raci.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-raci
+role: foundation_traits
+boundary:
+  allow:
+    - transport_trait
+    - arena_trait
+    - authority_trait
+  deny: []

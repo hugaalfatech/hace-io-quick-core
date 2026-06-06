@@ -2,14 +2,38 @@
 name = "hace-io-racas"
 version = "0.1.0"
 edition = "2021"
-description = "RACAS - Authority Surface for Alliha Sovereign Cockpit"
+publish = false
+description = "RACAS: Remote Actor Call Authority Surface â€” human intent ingress gateway"
+authors = ["CSA", "CTO"]
 
-[lib]
-path = "lib.rs"
+# v1.0 surfaces: Web (HTTP/axum) + Voice (WebRTC/gRPC, feature)
+# v1.0 excludes: BCI (future 2028+), AR/VR ZES signing (AR/VR display only)
 
 [features]
-default = ["std"]
-std = []
+default = []
+voice   = ["dep:tokio-tungstenite"]  # WebSocket for voice streaming
+devnet  = []  # relaxed ZES (no strict Ed25519 verify, mock AID lookup)
 
 [dependencies]
-blake3 = "=1.5.1"
+# HTTP server
+axum       = { version = "0.7", features = ["json"] }
+tokio      = { version = "1",   features = ["full"] }
+tower      = { version = "0.4" }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+
+# Utilities
+uuid        = { version = "1",  features = ["v4"] }
+sha2        = "0.10"
+tracing     = "0.1"
+anyhow      = "1"
+thiserror   = "1"
+
+# LRU cache for AID lookup
+lru         = "0.12"
+
+# Optional: voice websocket
+tokio-tungstenite = { version = "0.23", optional = true }

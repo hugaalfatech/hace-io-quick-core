@@ -1,11 +1,12 @@
 [workspace]
+resolver = "2"
 members = [
   "raci",
   "racin",
   "racex",
-  "racag",
   "racas",
-  "raco",
-  "racox",
-  "racog",
+  "quick",
+  "quick/core",
+  "quick/codec/qoe",
+  "xloader",
 ]

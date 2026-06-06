@@ -1,0 +1,18 @@
+---
+header:
+  id: SMF://hace.io.xloader.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-xloader
+role: capability_selector
+boundary:
+  allow:
+    - profile_selection
+    - typed_dispatch
+  deny:
+    - dynamic_wasm_loading
+    - capability_override

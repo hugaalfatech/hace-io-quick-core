@@ -2,14 +2,21 @@
 
 extern crate alloc;
 
+pub mod core;
 pub mod arena;
 pub mod signal;
-pub mod transport;
-pub mod router;
-pub mod authority;
+pub mod allocator;
+pub mod lifecycle;
+pub mod telemetry;
+pub mod pressure;
+pub mod protocol;
+pub mod adapters;
+pub mod security;
+pub mod continuity;
+pub mod platform;
+pub mod ffi;
 
-pub use arena::{SharedArena, SioRef, ArenaHeader};
-pub use signal::{TokenRingBuffer, TokenEntry};
-pub use transport::RacinTransport;
-pub use router::RacinRouter;
-pub use authority::ArenaAcl;
+pub use core::{RacinCore, RacinConfig};
+pub use arena::{SharedArena, ArenaHeader, arena_offset_t};
+pub use signal::{SignalChannel, TokenRingBuffer, TokenEntry};
+pub use protocol::{SIO, ExecutionIntent};

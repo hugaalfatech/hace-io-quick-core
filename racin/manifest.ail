@@ -1,0 +1,26 @@
+---
+header:
+  id: SMF://hace.io.racin.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-racin
+role: semantic_transport
+boundary:
+  allow:
+    - sio_transport
+    - execution_intent
+  deny:
+    - network_io
+    - file_system
+
+layers:
+  core:
+    role: allocator
+  arena:
+    role: shared_memory
+  signal:
+    role: notification

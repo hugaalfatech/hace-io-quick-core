@@ -1,0 +1,18 @@
+---
+header:
+  id: SMF://hace.io.quick.v1
+  intent: DECLARE_SCHEMA
+  status: ACTIVE
+  locale: vi-85
+  authority: CTO
+---
+
+name: hace-io-quick
+role: quic_transport_kernel
+boundary:
+  allow:
+    - fn_channel
+    - teleport
+    - session_pool
+  deny:
+    - direct_quinn_import
